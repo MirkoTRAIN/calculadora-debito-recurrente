@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Débito Recurrente para Gimnasios</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e0a;
+    --bg-card: #131913;
+    --bg-elevated: #1a221a;
+    --ink: #f4f1e8;
+    --ink-muted: #8b9489;
+    --ink-dim: #5a6258;
+    --accent: #c7f853;
+    --accent-soft: #9bbf3e;
+    --warn: #ff6b4a;
+    --warn-soft: #ff8a6e;
+    --gold: #e8b34a;
+    --border: rgba(244, 241, 232, 0.08);
+    --border-strong: rgba(244, 241, 232, 0.18);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Manrope', sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Grain texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.4;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 32px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 64px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brand-mark::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background: var(--bg);
+    border-radius: 50%;
+  }
+
+  .brand-mark::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .brand-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+
+  .brand-text strong {
+    display: block;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .header-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-dim);
+    letter-spacing: 0.1em;
+    text-align: right;
+    line-height: 1.7;
+  }
+
+  .header-meta .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* Hero */
+  .hero {
+    margin-bottom: 72px;
+    max-width: 920px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(40px, 6vw, 76px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    font-variation-settings: "opsz" 144;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--accent);
+  }
+
+  .hero p {
+    font-size: 18px;
+    color: var(--ink-muted);
+    max-width: 640px;
+    line-height: 1.6;
+  }
+
+  /* Main grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 32px;
+  }
+
+  @media (max-width: 1024px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  /* Card */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 36px;
+    position: relative;
+  }
+
+  .card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 6px;
+  }
+
+  .card-title {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin-bottom: 36px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Input groups */
+  .input-group {
+    margin-bottom: 32px;
+  }
+
+  .input-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .input-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+  }
+
+  .input-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .input-label small {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ink-dim);
+    margin-top: 3px;
+  }
+
+  .input-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  /* Number input */
+  .number-input {
+    width: 100%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    padding: 14px 16px;
+    border-radius: 3px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .number-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #1f291f;
+  }
+
+  .input-suffix {
+    position: relative;
+  }
+
+  .input-suffix::after {
+    content: attr(data-suffix);
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--ink-dim);
+    pointer-events: none;
+  }
+
+  /* Slider */
+  .slider-wrap {
+    position: relative;
+    padding: 8px 0;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2px;
+    background: var(--border-strong);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+    cursor: grab;
+    border-radius: 50%;
+    border: 3px solid var(--bg-card);
+    box-shadow: 0 0 0 1px var(--accent);
+    transition: transform 0.15s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+    cursor: grab;
+    border-radius: 50%;
+    border: 3px solid var(--bg-card);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-dim);
+  }
+
+  /* Section divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 32px 0;
+    position: relative;
+  }
+
+  .divider-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--bg-card);
+    padding: 0 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+  }
+
+  /* Results card */
+  .results-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .results-header {
+    padding: 36px 36px 28px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .results-title {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .results-subtitle {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-top: 6px;
+  }
+
+  /* Comparison grid */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (max-width: 640px) {
+    .compare { grid-template-columns: 1fr; }
+  }
+
+  .compare-col {
+    padding: 32px;
+    position: relative;
+  }
+
+  .compare-col + .compare-col {
+    border-left: 1px solid var(--border);
+  }
+
+  @media (max-width: 640px) {
+    .compare-col + .compare-col {
+      border-left: none;
+      border-top: 1px solid var(--border);
+    }
+  }
+
+  .compare-col.cash::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--warn);
+  }
+
+  .compare-col.recurring::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .compare-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .cash .compare-tag { color: var(--warn-soft); }
+  .recurring .compare-tag { color: var(--accent); }
+
+  .compare-tag .icon {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .cash .compare-tag .icon { background: var(--warn); }
+  .recurring .compare-tag .icon { background: var(--accent); }
+
+  .compare-label {
+    font-size: 12px;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .compare-value {
+    font-family: 'Fraunces', serif;
+    font-size: 44px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: 4px;
+    font-variation-settings: "opsz" 144;
+  }
+
+  .cash .compare-value { color: var(--warn-soft); }
+  .recurring .compare-value { color: var(--accent); }
+
+  .compare-unit {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-dim);
+    margin-bottom: 24px;
+  }
+
+  .compare-breakdown {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 13px;
+  }
+
+  .breakdown-row .key {
+    color: var(--ink-muted);
+  }
+
+  .breakdown-row .val {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .breakdown-row.negative .val { color: var(--warn-soft); }
+  .breakdown-row.positive .val { color: var(--accent); }
+
+  /* Verdict */
+  .verdict {
+    padding: 32px;
+    background: linear-gradient(135deg, rgba(199, 248, 83, 0.05), rgba(199, 248, 83, 0.02));
+    border-top: 1px solid var(--border);
+  }
+
+  .verdict-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 12px;
+  }
+
+  .verdict-amount {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(48px, 7vw, 84px);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: var(--accent);
+    font-variation-settings: "opsz" 144;
+  }
+
+  .verdict-amount .currency {
+    font-size: 0.5em;
+    color: var(--ink-muted);
+    font-weight: 300;
+    margin-right: 8px;
+    vertical-align: super;
+  }
+
+  .verdict-desc {
+    font-size: 15px;
+    color: var(--ink-muted);
+    margin-top: 16px;
+    max-width: 480px;
+    line-height: 1.5;
+  }
+
+  .verdict-meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px dashed var(--border-strong);
+    flex-wrap: wrap;
+  }
+
+  .verdict-stat .num {
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  .verdict-stat .num.gold {
+    color: var(--gold);
+  }
+
+  .verdict-stat .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-top: 4px;
+  }
+
+  /* Yearly projection */
+  .projection {
+    margin-top: 32px;
+  }
+
+  .projection-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .projection-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 200px;
+    padding: 16px 0;
+  }
+
+  .bar-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .bar-pair {
+    display: flex;
+    gap: 3px;
+    align-items: flex-end;
+    height: 100%;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .bar {
+    width: 14px;
+    border-radius: 1px 1px 0 0;
+    transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+
+  .bar.cash { background: linear-gradient(180deg, var(--warn-soft), var(--warn)); }
+  .bar.recurring { background: linear-gradient(180deg, var(--accent), var(--accent-soft)); }
+
+  .bar-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-dim);
+  }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  .legend-dot.cash { background: var(--warn); }
+  .legend-dot.recurring { background: var(--accent); }
+
+  /* Footer notes */
+  .notes {
+    margin-top: 56px;
+    padding: 32px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+    border-radius: 4px;
+  }
+
+  /* Provider selector */
+  .provider-select {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .provider-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-muted);
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 16px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+    text-align: left;
+  }
+
+  .provider-btn span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    color: var(--ink-dim);
+    text-transform: none;
+  }
+
+  .provider-btn:hover {
+    background: #1f291f;
+  }
+
+  .provider-btn.active {
+    border-color: var(--accent);
+    background: rgba(199, 248, 83, 0.08);
+    color: var(--ink);
+  }
+
+  .provider-btn.active span {
+    color: var(--accent-soft);
+  }
+
+  .input-locked-note {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--accent-soft);
+    margin-top: 10px;
+  }
+
+  .number-input:disabled,
+  input[type="range"]:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  input[type="range"]:disabled::-webkit-slider-thumb {
+    cursor: not-allowed;
+  }
+
+  .notes-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+  }
+
+  .note-item {
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+
+  .note-item strong {
+    color: var(--ink);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 4px;
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero, .grid > *, .notes {
+    animation: fadeUp 0.8s ease-out both;
+  }
+
+  .hero { animation-delay: 0.1s; }
+  .grid > *:nth-child(1) { animation-delay: 0.2s; }
+  .grid > *:nth-child(2) { animation-delay: 0.3s; }
+  .notes { animation-delay: 0.4s; }
+
+  /* Numeric flow */
+  .num-flow {
+    transition: color 0.3s;
+  }
+
+  /* Accent strip decorative */
+  .corner-deco {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-dim);
+    letter-spacing: 0.15em;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-text">
+        <strong>RECURRING.GYM</strong>
+        Calculadora financiera v1.0
+      </div>
+    </div>
+    <div class="header-meta">
+      <div><span class="dot"></span>Modelo activo</div>
+      <div>EUR · ES · 2026</div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">Para dueños de gimnasios · Modelo anual</div>
+    <h1>El precio real de cobrar <em>en efectivo</em>.</h1>
+    <p>Calcula cuánto deja de ganar tu gimnasio en <em style="color: var(--accent); font-style: normal;">12 meses</em> por no automatizar los cobros. El modelo recurrente acumula socios retenidos mes a mes (efecto bola de nieve), mientras que el modelo efectivo te obliga a recaptar lo perdido cada mes. Resultado: beneficio neto después de impuestos.</p>
+  </section>
+
+  <!-- GRID -->
+  <div class="grid">
+
+    <!-- INPUTS -->
+    <div class="card">
+      <div class="card-label">/ 01 · Parámetros</div>
+      <h2 class="card-title">Configura tu gimnasio</h2>
+
+      <div class="input-group">
+        <div class="input-header">
+          <div class="input-label">
+            Socios activos iniciales
+            <small>Base de partida en el mes 1</small>
+          </div>
+          <div class="input-value" id="sociosVal">450</div>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="socios" min="50" max="3000" step="10" value="450">
+          <div class="slider-ticks">
+            <span>50</span><span>1000</span><span>2000</span><span>3000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-header">
+          <div class="input-label">
+            Cuota mensual media
+            <small>Importe medio por socio</small>
+          </div>
+          <div class="input-value" id="cuotaVal">45 €</div>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="cuota" min="15" max="150" step="1" value="45">
+          <div class="slider-ticks">
+            <span>15€</span><span>60€</span><span>100€</span><span>150€</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-header">
+          <div class="input-label">
+            Captación mensual de nuevos socios
+            <small>Altas que consigues cada mes (igual en ambos modelos)</small>
+          </div>
+          <div class="input-value" id="altasVal">30</div>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="altas" min="0" max="200" step="1" value="30">
+          <div class="slider-ticks">
+            <span>0</span><span>50</span><span>100</span><span>200</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"><span class="divider-label">Rotación</span></div>
+
+      <div class="input-group">
+        <div class="input-header">
+          <div class="input-label">
+            Rotación mensual con efectivo
+            <small>% de socios que dejan de pagar cada mes</small>
+          </div>
+          <div class="input-value" id="churnCashVal">12%</div>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="churnCash" min="5" max="25" step="0.5" value="12">
+          <div class="slider-ticks">
+            <span>5%</span><span>12%</span><span>18%</span><span>25%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-header">
+          <div class="input-label">
+            Mejora con débito recurrente
+            <small>Reducción típica del churn: 30–40%</small>
+          </div>
+          <div class="input-value" id="mejoraVal">35%</div>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="mejora" min="20" max="50" step="1" value="35">
+          <div class="slider-ticks">
+            <span>20%</span><span>30%</span><span>40%</span><span>50%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"><span class="divider-label">Costes de cobro</span></div>
+
+      <div class="input-group">
+        <div class="input-header">
+          <div class="input-label">
+            Proveedor de procesamiento de pagos
+            <small>Fija automáticamente la comisión y la tasa de cobertura</small>
+          </div>
+        </div>
+        <div class="provider-select" id="providerSelect">
+          <button type="button" class="provider-btn active" data-provider="visa">
+            VISA <span>by Trainingym · 1,40% + 0,24 €</span>
+          </button>
+          <button type="button" class="provider-btn" data-provider="gocardless">
+            SEPA GoCardless <span>by Trainingym · 0% + 0,30 €</span>
+          </button>
+          <button type="button" class="provider-btn" data-provider="stripe">
+            Stripe <span>by Trainingym · 3,5% + 0,25 €</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-header">
+          <div class="input-label">
+            Comisión bancaria por cobro
+            <small>% sobre el importe que cobra tu banco/TPV</small>
+          </div>
+          <div class="input-value" id="comisionVal">1,40%</div>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="comision" min="0" max="3.5" step="0.05" value="1.4" disabled>
+          <div class="slider-ticks">
+            <span>0%</span><span>1,5%</span><span>2,5%</span><span>3,5%</span>
+          </div>
+        </div>
+        <div class="input-locked-note" id="comisionLock">· Fijado por VISA by Trainingym</div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-header">
+          <div class="input-label">
+            Tasa fija de cobertura
+            <small>Coste por transacción procesada</small>
+          </div>
+          <div class="input-value" id="coberturaVal">0,24 €</div>
+        </div>
+        <div class="input-suffix" data-suffix="€ / operación">
+          <input type="number" class="number-input" id="cobertura" value="0.24" step="0.01" min="0" disabled>
+        </div>
+        <div class="input-locked-note" id="coberturaLock">· Fijado por VISA by Trainingym</div>
+      </div>
+
+      <div class="divider"><span class="divider-label">Fiscalidad</span></div>
+
+      <div class="input-group">
+        <div class="input-header">
+          <div class="input-label">
+            Carga fiscal total
+            <small>IVA + IRPF/Sociedades sobre ingresos declarados</small>
+          </div>
+          <div class="input-value" id="impuestoVal">30%</div>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="impuesto" min="0" max="50" step="1" value="30">
+          <div class="slider-ticks">
+            <span>0%</span><span>20%</span><span>35%</span><span>50%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results-card">
+      <div class="results-header">
+        <div class="card-label">/ 02 · Resultados</div>
+        <h2 class="results-title">Beneficio neto después de impuestos</h2>
+        <p class="results-subtitle">Comparativa lado a lado · datos en tiempo real</p>
+      </div>
+
+      <div class="compare">
+        <!-- CASH -->
+        <div class="compare-col cash">
+          <div class="compare-tag"><span class="icon"></span>Modelo · Efectivo · 12 meses</div>
+          <div class="compare-label">Beneficio neto anual</div>
+          <div class="compare-value" id="cashIngreso">213.840 €</div>
+          <div class="compare-unit">Tras churn e impuestos · año completo</div>
+          <div class="compare-breakdown">
+            <div class="breakdown-row">
+              <span class="key">Facturación bruta anual</span>
+              <span class="val" id="cashBruto">243.000 €</span>
+            </div>
+            <div class="breakdown-row negative">
+              <span class="key">Pérdida acumulada por churn</span>
+              <span class="val" id="cashPerdida">−29.160 €</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="key">Socios al final del año</span>
+              <span class="val" id="cashSocios">450</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="key">Base imponible</span>
+              <span class="val" id="cashBase">213.840 €</span>
+            </div>
+            <div class="breakdown-row negative">
+              <span class="key">Impuestos</span>
+              <span class="val" id="cashImpuestos">−64.152 €</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECURRING -->
+        <div class="compare-col recurring">
+          <div class="compare-tag"><span class="icon"></span>Modelo · Recurrente · 12 meses</div>
+          <div class="compare-label">Beneficio neto anual</div>
+          <div class="compare-value" id="recIngreso">285.420 €</div>
+          <div class="compare-unit">Acumulando socios retenidos · año completo</div>
+          <div class="compare-breakdown">
+            <div class="breakdown-row">
+              <span class="key">Facturación bruta anual</span>
+              <span class="val" id="recBruto">295.140 €</span>
+            </div>
+            <div class="breakdown-row negative">
+              <span class="key">Comisión bancaria</span>
+              <span class="val" id="recComision">−4.132 €</span>
+            </div>
+            <div class="breakdown-row negative">
+              <span class="key">Tasa cobertura</span>
+              <span class="val" id="recCobertura">−1.580 €</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="key">Socios al final del año</span>
+              <span class="val" id="recSocios">658</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="key">Base imponible</span>
+              <span class="val" id="recBase">289.428 €</span>
+            </div>
+            <div class="breakdown-row negative">
+              <span class="key">Impuestos</span>
+              <span class="val" id="recImpuestos">−86.828 €</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VERDICT -->
+      <div class="verdict">
+        <div class="verdict-label">Diferencia neta anual tras impuestos · efecto acumulado</div>
+        <div class="verdict-amount"><span class="currency">+</span><span id="diferencia">71.580</span> €</div>
+        <p class="verdict-desc" id="verdictDesc">En un año completo, el modelo recurrente acumula socios retenidos mes a mes. Cada socio que no se va en febrero sigue pagando en marzo, abril y mayo. Ese efecto bola de nieve es lo que multiplica la diferencia.</p>
+
+        <div class="verdict-meta">
+          <div class="verdict-stat">
+            <div class="num gold" id="anual">+33,5%</div>
+            <div class="lbl">Más beneficio anual</div>
+          </div>
+          <div class="verdict-stat">
+            <div class="num" id="porcentaje">+208</div>
+            <div class="lbl">Socios extra acumulados</div>
+          </div>
+          <div class="verdict-stat">
+            <div class="num" id="retenidos">52.140 €</div>
+            <div class="lbl">Más facturación</div>
+          </div>
+          <div class="verdict-stat">
+            <div class="num" id="recurrencia">95%</div>
+            <div class="lbl">Cobros automatizados</div>
+          </div>
+        </div>
+
+        <!-- Yearly projection chart -->
+        <div class="projection">
+          <div class="projection-title">Evolución de socios activos · mes a mes</div>
+          <div class="bars" id="bars"></div>
+          <div class="legend">
+            <div class="legend-item"><span class="legend-dot cash"></span>Efectivo (estancado)</div>
+            <div class="legend-item"><span class="legend-dot recurring"></span>Recurrente (acumulativo)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <aside class="notes">
+    <div class="notes-title">/ Notas metodológicas · modelo anual</div>
+    <div class="notes-grid">
+      <div class="note-item">
+        <strong>Simulación mes a mes</strong>
+        Calculamos 12 iteraciones. Cada mes: cobras a los socios activos, aplicas el churn correspondiente, y sumas las altas. El resultado se acumula.
+      </div>
+      <div class="note-item">
+        <strong>Por qué el recurrente compone</strong>
+        Si en enero retienes 30 socios extra, en febrero pagan 30 más; en marzo, 60; en abril, 90. La diferencia no es lineal: es exponencial al cabo del año.
+      </div>
+      <div class="note-item">
+        <strong>Mismas altas en ambos modelos</strong>
+        Asumimos que captas igual de bien con o sin débito recurrente. La diferencia es exclusivamente la retención.
+      </div>
+      <div class="note-item">
+        <strong>Mejora del churn 30–40%</strong>
+        Rango típico observado al pasar de cobro manual a débito recurrente. Reduce fricción, olvidos y bajas pasivas.
+      </div>
+      <div class="note-item">
+        <strong>Costes recurrentes</strong>
+        Comisión bancaria (% sobre bruto cobrado) + tasa fija de cobertura por cada operación procesada (0,24 €/op).
+      </div>
+      <div class="note-item">
+        <strong>Carga fiscal</strong>
+        Aplica sobre los ingresos declarados: IVA repercutido + IRPF (autónomos) o Impuesto de Sociedades. Ajusta el valor a tu caso real.
+      </div>
+      <div class="note-item">
+        <strong>Recurrencia 95%</strong>
+        Los modelos automatizados alcanzan ~95% de ingresos recurrentes estables, frente al ~60-70% en cobro manual.
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+  // Element refs
+  const $ = id => document.getElementById(id);
+  const inputs = {
+    socios: $('socios'),
+    cuota: $('cuota'),
+    altas: $('altas'),
+    churnCash: $('churnCash'),
+    mejora: $('mejora'),
+    comision: $('comision'),
+    cobertura: $('cobertura'),
+    impuesto: $('impuesto'),
+  };
+
+  // Proveedores de procesamiento de pagos
+  const providers = {
+    visa: { label: 'VISA by Trainingym', comision: 1.4, cobertura: 0.24 },
+    gocardless: { label: 'SEPA GoCardless by Trainingym', comision: 0, cobertura: 0.30 },
+    stripe: { label: 'Stripe by Trainingym', comision: 3.5, cobertura: 0.25 },
+  };
+
+  const providerButtons = document.querySelectorAll('.provider-btn');
+  const comisionLock = $('comisionLock');
+  const coberturaLock = $('coberturaLock');
+
+  function selectProvider(key) {
+    const provider = providers[key];
+    if (!provider) return;
+
+    const locked = key !== 'visa';
+
+    inputs.comision.value = provider.comision;
+    inputs.cobertura.value = provider.cobertura;
+    inputs.comision.disabled = locked;
+    inputs.cobertura.disabled = locked;
+
+    providerButtons.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.provider === key);
+    });
+
+    comisionLock.textContent = locked ? `· Fijado por ${provider.label}` : '· Editable · VISA by Trainingym (proveedor actual)';
+    coberturaLock.textContent = locked ? `· Fijado por ${provider.label}` : '· Editable · VISA by Trainingym (proveedor actual)';
+
+    calculate();
+  }
+
+  providerButtons.forEach(btn => {
+    btn.addEventListener('click', () => selectProvider(btn.dataset.provider));
+  });
+
+  // Formatters
+  const fmtEur = n => new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(Math.round(n)) + ' €';
+  const fmtEurDec = n => new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + ' €';
+  const fmtNum = n => new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(Math.round(n));
+  const fmtPct = (n, dec=1) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n) + '%';
+
+  function calculate() {
+    const sociosInicial = +inputs.socios.value;
+    const cuota = +inputs.cuota.value;
+    const altasMes = +inputs.altas.value;
+    const churnCash = +inputs.churnCash.value / 100;
+    const mejora = +inputs.mejora.value / 100;
+    const comision = +inputs.comision.value / 100;
+    const cobertura = +inputs.cobertura.value;
+    const impuesto = +inputs.impuesto.value / 100;
+
+    // Update input displays
+    $('sociosVal').textContent = fmtNum(sociosInicial);
+    $('cuotaVal').textContent = cuota + ' €';
+    $('altasVal').textContent = fmtNum(altasMes);
+    $('churnCashVal').textContent = fmtPct(churnCash * 100, 1);
+    $('mejoraVal').textContent = fmtPct(mejora * 100, 0);
+    $('comisionVal').textContent = fmtPct(comision * 100, 2);
+    $('coberturaVal').textContent = fmtEurDec(cobertura);
+    $('impuestoVal').textContent = fmtPct(impuesto * 100, 0);
+
+    // Churn reducido para el recurrente
+    const churnRec = churnCash * (1 - mejora);
+
+    // =====================================
+    // SIMULACIÓN MES A MES (12 meses)
+    // =====================================
+    // Modelo Efectivo: estancado. Cada mes pierde churn%, capta altasMes, vuelve a empezar.
+    // Aproximación: la base se mantiene relativamente estable porque las altas reemplazan las bajas.
+    // Pero el ingreso real del mes = (socios al inicio del mes) × (1 - churn) × cuota
+    // (los que se dan de baja a mitad de mes ya no pagan ese mes completo)
+    //
+    // Modelo Recurrente: acumulativo. Cada mes pierde menos socios, capta las mismas altas,
+    // por lo que la base crece mes a mes (efecto bola de nieve).
+
+    let sociosCashMes = sociosInicial;
+    let sociosRecMes = sociosInicial;
+
+    let facturacionCash = 0;
+    let facturacionRec = 0;
+    let comisionAcumulada = 0;
+    let coberturaAcumulada = 0;
+    let operacionesAcumuladas = 0;
+
+    const evolucionCash = [];
+    const evolucionRec = [];
+
+    for (let mes = 0; mes < 12; mes++) {
+      // CASH: socios activos al inicio del mes pagan, después se aplica churn y altas
+      const cobranCash = sociosCashMes;
+      facturacionCash += cobranCash * cuota;
+      evolucionCash.push(sociosCashMes);
+
+      // Aplicar churn y altas al final del mes para el siguiente
+      sociosCashMes = sociosCashMes * (1 - churnCash) + altasMes;
+
+      // RECURRING: igual, pero con churn reducido
+      const cobranRec = sociosRecMes;
+      facturacionRec += cobranRec * cuota;
+      operacionesAcumuladas += cobranRec;
+      evolucionRec.push(sociosRecMes);
+
+      sociosRecMes = sociosRecMes * (1 - churnRec) + altasMes;
+    }
+
+    // CASH MODEL — totales anuales
+    // Bruto teórico: si nadie se hubiera ido durante el año
+    const brutoTeoricoAnual = sociosInicial * cuota * 12 + altasMes * cuota * (12 * 11 / 2); // crecimiento lineal teórico
+    // En realidad, lo que queremos mostrar es "lo que facturó vs lo que pudo haber facturado sin churn"
+    // Simplifico: facturación bruta = lo que efectivamente cobró
+    const brutoCashAnual = facturacionCash;
+    // Pérdida = lo que dejó de cobrar comparado con cero churn
+    // Simulamos escenario "sin churn" con misma captación
+    let sociosSinChurn = sociosInicial;
+    let facturacionSinChurn = 0;
+    for (let m = 0; m < 12; m++) {
+      facturacionSinChurn += sociosSinChurn * cuota;
+      sociosSinChurn += altasMes; // sin churn, solo suma altas
+    }
+    const perdidaCashAnual = facturacionSinChurn - facturacionCash;
+
+    const baseImponibleCash = brutoCashAnual;
+    const impuestosCash = baseImponibleCash * impuesto;
+    const netoCash = brutoCashAnual - impuestosCash;
+
+    // RECURRING MODEL — totales anuales
+    const brutoRecAnual = facturacionRec;
+    comisionAcumulada = brutoRecAnual * comision;
+    coberturaAcumulada = operacionesAcumuladas * cobertura;
+    const ingresoRecAnual = brutoRecAnual - comisionAcumulada - coberturaAcumulada;
+    const baseImponibleRec = ingresoRecAnual;
+    const impuestosRec = baseImponibleRec * impuesto;
+    const netoRec = ingresoRecAnual - impuestosRec;
+
+    // COMPARISON
+    const diferencia = netoRec - netoCash;
+    const diferenciaFacturacion = brutoRecAnual - brutoCashAnual;
+    const pctMejora = netoCash > 0 ? (diferencia / netoCash) * 100 : 0;
+    const sociosFinalCash = Math.round(evolucionCash[11]);
+    const sociosFinalRec = Math.round(evolucionRec[11]);
+    const sociosExtra = sociosFinalRec - sociosFinalCash;
+
+    // Update cash column
+    $('cashIngreso').textContent = fmtEur(netoCash);
+    $('cashBruto').textContent = fmtEur(brutoCashAnual);
+    $('cashPerdida').textContent = '−' + fmtEur(perdidaCashAnual);
+    $('cashSocios').textContent = fmtNum(sociosFinalCash);
+    $('cashBase').textContent = fmtEur(baseImponibleCash);
+    $('cashImpuestos').textContent = '−' + fmtEur(impuestosCash);
+
+    // Update recurring column
+    $('recIngreso').textContent = fmtEur(netoRec);
+    $('recBruto').textContent = fmtEur(brutoRecAnual);
+    $('recComision').textContent = '−' + fmtEur(comisionAcumulada);
+    $('recCobertura').textContent = '−' + fmtEur(coberturaAcumulada);
+    $('recSocios').textContent = fmtNum(sociosFinalRec);
+    $('recBase').textContent = fmtEur(baseImponibleRec);
+    $('recImpuestos').textContent = '−' + fmtEur(impuestosRec);
+
+    // Update verdict
+    const isPositive = diferencia >= 0;
+    $('diferencia').textContent = fmtNum(Math.abs(diferencia));
+    document.querySelector('.verdict-amount .currency').textContent = isPositive ? '+' : '−';
+    $('anual').textContent = (pctMejora >= 0 ? '+' : '') + fmtPct(pctMejora, 1);
+    $('porcentaje').textContent = (sociosExtra >= 0 ? '+' : '') + fmtNum(sociosExtra);
+    $('retenidos').textContent = (diferenciaFacturacion >= 0 ? '+' : '−') + fmtEur(Math.abs(diferenciaFacturacion));
+
+    // Dynamic description
+    if (diferencia > 0) {
+      $('verdictDesc').textContent = `En 12 meses, el modelo recurrente acumula ${fmtNum(sociosExtra)} socios extra y ${fmtEur(diferencia)} de beneficio neto adicional tras impuestos. Cada socio retenido en febrero sigue pagando en marzo, abril y mayo: el churn no se compensa con captación, se compone.`;
+    } else {
+      $('verdictDesc').textContent = `En esta configuración el churn reducido no compensa las comisiones. Revisa los parámetros bancarios o el % de mejora esperado.`;
+    }
+
+    // Render projection bars — evolución de socios mes a mes
+    renderBars(evolucionCash, evolucionRec);
+  }
+
+  function renderBars(evolucionCash, evolucionRec) {
+    const container = $('bars');
+    container.innerHTML = '';
+    const months = ['E','F','M','A','M','J','J','A','S','O','N','D'];
+    const max = Math.max(...evolucionCash, ...evolucionRec) * 1.05 || 1;
+
+    for (let i = 0; i < 12; i++) {
+      const group = document.createElement('div');
+      group.className = 'bar-group';
+
+      const pair = document.createElement('div');
+      pair.className = 'bar-pair';
+
+      const cashBar = document.createElement('div');
+      cashBar.className = 'bar cash';
+      cashBar.style.height = Math.max(2, (evolucionCash[i] / max) * 100) + '%';
+      cashBar.title = `Mes ${i+1}: ${Math.round(evolucionCash[i])} socios`;
+
+      const recBar = document.createElement('div');
+      recBar.className = 'bar recurring';
+      recBar.style.height = Math.max(2, (evolucionRec[i] / max) * 100) + '%';
+      recBar.title = `Mes ${i+1}: ${Math.round(evolucionRec[i])} socios`;
+
+      pair.appendChild(cashBar);
+      pair.appendChild(recBar);
+
+      const lbl = document.createElement('div');
+      lbl.className = 'bar-label';
+      lbl.textContent = months[i];
+
+      group.appendChild(pair);
+      group.appendChild(lbl);
+      container.appendChild(group);
+    }
+  }
+
+  // Attach listeners
+  Object.values(inputs).forEach(el => {
+    el.addEventListener('input', calculate);
+  });
+
+  // Initial calculation
+  selectProvider('visa');
+</script>
+
+</body>
+</html>
